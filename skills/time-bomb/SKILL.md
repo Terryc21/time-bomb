@@ -1,23 +1,25 @@
 ---
-name: time-bomb-radar
-description: 'Finds deferred operations that crash on aged data -- code that passes every test but breaks weeks or months after release. Covers cascade deletes, cache expiry, trial paths, background accumulation, date-threshold transitions, and scheduled side effects. Triggers: "time bomb", "time-bomb", "/time-bomb-radar", "aged data", "deferred deletion".'
-version: 2.2.0  # +Pattern 7 cascade delete with live child references (was 2.1.0)
+name: time-bomb
+description: 'Finds deferred operations that crash on aged data -- code that passes every test but breaks weeks or months after release. Covers cascade deletes, cache expiry, trial paths, background accumulation, date-threshold transitions, and scheduled side effects. Triggers: "time bomb", "time-bomb", "/time-bomb", "aged data", "deferred deletion".'
+version: 3.0.0  # standalone repo; renamed from time-bomb-radar (was radar-suite 2.2.0)
 author: Terry Nyberg
 license: Apache-2.0
 allowed-tools: [Read, Grep, Glob, Bash, Edit, Write, AskUserQuestion]
-inherits: radar-suite-core.md
+inherits: core.md
 metadata:
   tier: execution
   category: analysis
 ---
 
-# Time Bomb Radar
+# Time Bomb
 
-> **Companion status (November 2026).** capstone-radar, data-model-radar, roundtrip-radar,
-> ui-path-radar and the radar-suite router are retired. This skill is maintained and runs on its
-> own. Steps that read another radar skill's handoff file still read it when it exists and skip
-> it when it does not. This skill still writes the `for_capstone_radar` section of its handoff,
-> but nothing maintained reads it, so act on findings directly or log them in your own tracker.
+> **Standalone since December 2026.** This skill was `time-bomb-radar` in the
+> [radar-suite](https://github.com/Terryc21/radar-suite) repo, which is now archived. It runs on its own.
+> It still keeps its state in your project's `.radar-suite/` folder (ledger, handoff, session
+> preferences), so earlier results carry over. Steps that read a retired radar skill's handoff file
+> (capstone-radar, data-model-radar, roundtrip-radar, ui-path-radar) read it when it exists and skip
+> it when it does not. The handoff's `for_capstone_radar` section is still written, but nothing
+> maintained reads it, so act on findings directly or log them in your own tracker.
 
 > Finds code that works today but crashes after the data gets old enough.
 
@@ -29,20 +31,20 @@ Time bombs are deferred operations that pass every test, every code review, ever
 
 | Command | What it does |
 |---------|-------------|
-| `/time-bomb-radar` | Full audit across all 7 patterns |
-| `/time-bomb-radar deferred-deletes` | Pattern 1 only -- cascade deletes on aged data |
-| `/time-bomb-radar cache-expiry` | Pattern 2 only -- cache purge with model relationships |
-| `/time-bomb-radar trial-expiry` | Pattern 3 only -- subscription/trial expiry paths |
-| `/time-bomb-radar background-tasks` | Pattern 4 only -- accumulated background work |
-| `/time-bomb-radar date-transitions` | Pattern 5 only -- date-threshold state changes |
-| `/time-bomb-radar scheduled-side-effects` | Pattern 6 only -- notifications/reminders scheduled from aged data |
-| `/time-bomb-radar cascade-live-refs` | Pattern 7 only -- cascade delete with live child references |
+| `/time-bomb` | Full audit across all 7 patterns |
+| `/time-bomb deferred-deletes` | Pattern 1 only -- cascade deletes on aged data |
+| `/time-bomb cache-expiry` | Pattern 2 only -- cache purge with model relationships |
+| `/time-bomb trial-expiry` | Pattern 3 only -- subscription/trial expiry paths |
+| `/time-bomb background-tasks` | Pattern 4 only -- accumulated background work |
+| `/time-bomb date-transitions` | Pattern 5 only -- date-threshold state changes |
+| `/time-bomb scheduled-side-effects` | Pattern 6 only -- notifications/reminders scheduled from aged data |
+| `/time-bomb cascade-live-refs` | Pattern 7 only -- cascade delete with live child references |
 | `--show-suppressed` | Show findings suppressed by known-intentional entries (see § Intentional Suppression Flags) |
 | `--accept-intentional` | Mark current finding as known-intentional (see § Intentional Suppression Flags) |
 
 ### Intentional Suppression Flags
 
-Both flags wrap the protocol in `radar-suite-core.md § Known-Intentional Suppression`, which owns the canonical spec for `.radar-suite/known-intentional.yaml` (file format, fields, matching rules).
+Both flags wrap the protocol in `core.md § Known-Intentional Suppression`, which owns the canonical spec for `.radar-suite/known-intentional.yaml` (file format, fields, matching rules).
 
 | Flag | Behavior |
 |------|----------|
@@ -53,7 +55,7 @@ Future scans (this session or later) will silently skip findings matching accept
 
 ## Shared Patterns
 
-See `radar-suite-core.md` for: Tier System, Pipeline UX Enhancements, Table Format, Progress Banner, Issue Rating Tables, Handoff YAML schema, Known-Intentional Suppression, Pattern Reintroduction Detection, Experience-Level Output Rules, Session Persistence, short_title requirement.
+See `core.md` for: Tier System, Pipeline UX Enhancements, Table Format, Progress Banner, Issue Rating Tables, Handoff YAML schema, Known-Intentional Suppression, Pattern Reintroduction Detection, Experience-Level Output Rules, Session Persistence, short_title requirement.
 
 ## Key concepts
 
@@ -107,7 +109,7 @@ To catch a time bomb manually, you'd need to: create data, archive it, set your 
 
 ## Skill Introduction (MANDATORY — run before scanning)
 
-**This section replaces `radar-suite-core.md § Session Setup` for the time-bomb-radar entry point.** Do NOT also run core's 4-question Session Setup — its questions are consolidated below. On first invocation, ask all setup questions in a single `AskUserQuestion` call:
+**This section replaces `core.md § Session Setup` for the time-bomb entry point.** Do NOT also run core's 4-question Session Setup — its questions are consolidated below. On first invocation, ask all setup questions in a single `AskUserQuestion` call:
 
 **Question 1: "What's your experience level with Swift/SwiftUI?"**
 - **Beginner** — New to Swift. Plain language, analogies, define terms on first use.
@@ -123,26 +125,26 @@ To catch a time bomb manually, you'd need to: create data, archive it, set your 
 - **No, let's go (Recommended)** — Skip explanation, proceed to scan.
 - **Yes, explain it** — Show one of the explanations below adapted to experience level, then proceed.
 
-Store as: `USER_EXPERIENCE`, `TABLE_FORMAT`. Apply to ALL output for the session, per `radar-suite-core.md § Experience-Level Output Rules`. Also persist to `.radar-suite/session-prefs.yaml` per `radar-suite-core.md § Session Persistence`.
+Store as: `USER_EXPERIENCE`, `TABLE_FORMAT`. Apply to ALL output for the session, per `core.md § Experience-Level Output Rules`. Also persist to `.radar-suite/session-prefs.yaml` per `core.md § Session Persistence`.
 
-**Note on fix mode:** Time-bomb-radar is a read-only audit skill — it identifies bombs and writes them to the handoff/ledger, but does NOT apply fixes directly. The capstone-radar and roundtrip-radar skills consume time-bomb findings and drive the fix work. So no FIX_MODE question is asked here; the `allowed-tools` list includes Edit/Write only for handoff/ledger persistence, not for source modification.
+**Note on fix mode:** Time-bomb is a read-only audit skill — it identifies bombs and writes them to the handoff/ledger, but does NOT apply fixes directly. The capstone-radar and roundtrip-radar skills consume time-bomb findings and drive the fix work. So no FIX_MODE question is asked here; the `allowed-tools` list includes Edit/Write only for handoff/ledger persistence, not for source modification.
 
-**Experience-adapted explanations for Time Bomb Radar:**
+**Experience-adapted explanations for Time Bomb:**
 
 - **Beginner**: "I'll search your codebase for operations that fire after a time delay — deletions, cache purges, trial expirations, background tasks, and date-based state changes. For each one, I check whether it can crash on data that's been sitting idle for weeks or months with incomplete cloud sync. Think of it like asking: 'If this code runs 90 days after the data was created, on a phone with bad Wi-Fi, what breaks?' Bugs found this way don't show up in tests — they only appear in production, weeks after release, on your most loyal users' devices."
-- **Intermediate**: "Time-bomb-radar audits deferred operations that pass tests but fail on aged data with incomplete sync. Covers 7 patterns: cascade deletes (1), cache expiry (2), trial expiry (3), background task accumulation (4), date-threshold transitions (5), scheduled side effects (6), and cascade delete with live child references (7). Outputs BOMB/Risky/Safe ratings with grep evidence and file:line citations."
+- **Intermediate**: "Time-bomb audits deferred operations that pass tests but fail on aged data with incomplete sync. Covers 7 patterns: cascade deletes (1), cache expiry (2), trial expiry (3), background task accumulation (4), date-threshold transitions (5), scheduled side effects (6), and cascade delete with live child references (7). Outputs BOMB/Risky/Safe ratings with grep evidence and file:line citations."
 - **Experienced**: "Time bomb audit across 7 patterns: deferred cascade deletes, cache expiry with model relationships, trial/subscription expiry paths, background task accumulation, date-threshold state transitions, scheduled side effects from aged data, and cascade delete with live child references. Outputs rated findings with grep evidence."
 - **Senior/Expert**: "7-pattern aged-data audit. BOMB/Risky/Safe + grep evidence + file:line."
 
-**User impact explanations:** Can be toggled at any time with `--explain` / `--no-explain`. When enabled, each finding gets a 3-line companion explanation (what's wrong, fix, user experience before/after). See `radar-suite-core.md` for format and rules. Store as `EXPLAIN_FINDINGS` (default: false).
+**User impact explanations:** Can be toggled at any time with `--explain` / `--no-explain`. When enabled, each finding gets a 3-line companion explanation (what's wrong, fix, user experience before/after). See `core.md` for format and rules. Store as `EXPLAIN_FINDINGS` (default: false).
 
-**Experience-level auto-apply (time-bomb-radar local):** If `USER_EXPERIENCE` = Beginner, auto-set `EXPLAIN_FINDINGS = true` and default sort to `impact`. If Senior/Expert, default sort to `effort`. Apply all output rules from `radar-suite-core.md § Experience-Level Output Rules`.
+**Experience-level auto-apply (time-bomb local):** If `USER_EXPERIENCE` = Beginner, auto-set `EXPLAIN_FINDINGS = true` and default sort to `impact`. If Senior/Expert, default sort to `effort`. Apply all output rules from `core.md § Experience-Level Output Rules`.
 
 ## Pre-Scan Startup (MANDATORY — before any pattern scan)
 
-1. **Known-intentional suppression:** Run the protocol in `radar-suite-core.md § Known-Intentional Suppression`. Core owns this — do not restate the steps here.
+1. **Known-intentional suppression:** Run the protocol in `core.md § Known-Intentional Suppression`. Core owns this — do not restate the steps here.
 
-2. **Pattern reintroduction detection:** Run the protocol in `radar-suite-core.md § Pattern Reintroduction Detection`. Core owns this.
+2. **Pattern reintroduction detection:** Run the protocol in `core.md § Pattern Reintroduction Detection`. Core owns this.
 
 ## Step 0: Codebase scan
 
@@ -193,7 +195,7 @@ Use the Step 0 output to decide which patterns to run. Pattern 1 always applies 
 | Schedules notifications, reminders, calendar events, or emails | + 6 |
 | Swift + SwiftData/Core Data + SwiftUI with `.cascade` delete rules and views holding child refs | + 7 |
 
-A full audit (`/time-bomb-radar` with no arguments) runs all patterns whose characteristic matches the Step 0 output and skips the rest. The skill announces which patterns were skipped and why in the opening banner so the user can override with a per-pattern command if needed.
+A full audit (`/time-bomb` with no arguments) runs all patterns whose characteristic matches the Step 0 output and skips the rest. The skill announces which patterns were skipped and why in the opening banner so the user can override with a per-pattern command if needed.
 
 ---
 
@@ -581,7 +583,7 @@ let trigger = UNCalendarNotificationTrigger(
 
 **The general problem:** A parent `@Model` object has a `.cascade` delete rule on a relationship. A view or closure elsewhere holds a direct reference to a child object independently of the parent. When the parent is deleted, SwiftData cascade-deletes the child, but the view/closure still holds and accesses the now-deleted child. Accessing properties of a deleted `@Model` crashes at runtime.
 
-This is distinct from Pattern 1 (deferred deletion) because the delete is immediate, not time-delayed. The "bomb" is spatial, not temporal: it depends on which views are active when the delete happens, not on how much time has passed. But it belongs in time-bomb-radar because it shares the same diagnostic shape: an action (delete) whose consequences are invisible at the call site and only manifest when a distant piece of code touches the affected object later.
+This is distinct from Pattern 1 (deferred deletion) because the delete is immediate, not time-delayed. The "bomb" is spatial, not temporal: it depends on which views are active when the delete happens, not on how much time has passed. But it belongs in time-bomb because it shares the same diagnostic shape: an action (delete) whose consequences are invisible at the call site and only manifest when a distant piece of code touches the affected object later.
 
 **Severity:** Usually BOMB (crash) if the child is accessed after deletion. Safe if the view observes the parent and dismisses when the parent is deleted.
 
@@ -680,7 +682,7 @@ After completing each pattern scan, print:
 
 ```
 ---------------------------------------------
-TIME BOMB RADAR: Pattern [N]/7 complete
+TIME BOMB: Pattern [N]/7 complete
   Scanned: [pattern name]
   Hits: [count]
   Bombs: [count] | Risky: [count] | Safe: [count]
@@ -694,7 +696,7 @@ Then `AskUserQuestion` before proceeding to the next pattern.
 
 When running inside a Tier 2 or Tier 3 pipeline (detected via `tier` field in `.radar-suite/session-prefs.yaml`):
 
-1. **On skill start:** Emit the pipeline-level progress banner (see `radar-suite-core.md` Pipeline UX Enhancements #1). If this is the first skill in the pipeline OR `experience_level` is Beginner/Intermediate, also emit the audit-only statement.
+1. **On skill start:** Emit the pipeline-level progress banner (see `core.md` Pipeline UX Enhancements #1). If this is the first skill in the pipeline OR `experience_level` is Beginner/Intermediate, also emit the audit-only statement.
 2. **On skill completion:** Emit a per-skill mini rating table marked "PRELIMINARY" (see Pipeline UX Enhancements #2). Then emit the pipeline-level progress banner showing this skill as complete.
 3. **Within-skill pattern banners** (above) are still emitted normally in addition to the pipeline-level banners.
 
@@ -713,7 +715,7 @@ All finding ID references in output (tables, banners, summaries) use the format:
 Write findings to `.radar-suite/time-bomb-radar-handoff.yaml`:
 
 ```yaml
-source: time-bomb-radar
+source: time-bomb
 version: "<SKILL_VERSION>"  # read from frontmatter at write time (currently 2.2.0); keep in sync with VERSION file
 date: <ISO 8601>
 project: <project name>
@@ -749,7 +751,7 @@ findings:
 
 ### End-of-Run Directory Cleanup (MANDATORY)
 
-Per the Artifact Lifecycle rules in `radar-suite-core.md`, before returning from this skill:
+Per the Artifact Lifecycle rules in `core.md`, before returning from this skill:
 1. List files in `.radar-suite/` (and `.agents/ui-audit/` or equivalent if used).
 2. Move any stale single-use handoffs (`RESUME_PHASE_*.md`, `RESUME_*.md` except `NEXT_STEPS.md`, `*-v[0-9]*.md`) to `.radar-suite/archive/superseded/`.
 3. Confirm Class 1 persistent-state files (`ledger.yaml`, `session-prefs.yaml`) are in-place rewrites — not dated or versioned.
@@ -759,14 +761,14 @@ This prevents `.radar-suite/` from accumulating stale prose artifacts across run
 
 ### Write to Unified Ledger (MANDATORY)
 
-After writing the handoff YAML, also write findings to `.radar-suite/ledger.yaml` following the Ledger Write Rules in `radar-suite-core.md`:
+After writing the handoff YAML, also write findings to `.radar-suite/ledger.yaml` following the Ledger Write Rules in `core.md`:
 
 1. Read existing ledger (or initialize if missing)
 2. Record this session (timestamp, skill name, build)
 3. For each finding: check for duplicates, assign RS-NNN ID if new, set `impact_category`, compute `file_hash`
 4. Write updated ledger
 
-**Impact category mapping for time-bomb-radar findings:**
+**Impact category mapping for time-bomb findings:**
 - BOMB rating → `crash`
 - Risky rating with data implications → `data-loss`
 - Risky rating with UX implications → `ux-degraded`
@@ -784,7 +786,7 @@ Read .radar-suite/ledger.yaml (if exists) — check for existing findings to avo
 
 If the ledger contains time-bomb findings, note their RS-NNN IDs. When you find the same issue, update the existing finding instead of creating a new one.
 
-**Regression check:** For any `fixed` findings in the ledger whose `file_hash` no longer matches the current file, flag for re-verification per the Regression Detection protocol in `radar-suite-core.md`.
+**Regression check:** For any `fixed` findings in the ledger whose `file_hash` no longer matches the current file, flag for re-verification per the Regression Detection protocol in `core.md`.
 
 ### Own prior handoff (regression check)
 
@@ -818,7 +820,7 @@ Time bomb findings feed directly into:
 - **roundtrip-radar** as suspects for workflow-level testing
 - **capstone-radar** as release blockers (any BOMB = no-ship)
 
-Time bomb radar consumes:
+Time bomb consumes:
 - **data-model-radar** handoff for model relationships and external storage properties
 
 ---

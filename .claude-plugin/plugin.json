@@ -1,0 +1,20 @@
+{
+  "name": "time-bomb",
+  "version": "3.0.0",
+  "description": "Finds Swift code that passes every test and crashes weeks later on aged data: cascade deletes, cache expiry, trial paths, background accumulation, date transitions and scheduled side effects in SwiftData, Core Data and CloudKit apps. Formerly time-bomb-radar in radar-suite.",
+  "author": {
+    "name": "Terry Nyberg"
+  },
+  "repository": "https://github.com/Terryc21/time-bomb",
+  "license": "Apache-2.0",
+  "keywords": [
+    "swift",
+    "ios",
+    "macos",
+    "swiftdata",
+    "core-data",
+    "cloudkit",
+    "audit",
+    "static-analysis"
+  ]
+}
