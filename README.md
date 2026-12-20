@@ -97,7 +97,7 @@ Apache 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ## Author
 
-Terry Nyberg, [Coffee & Code LLC](https://stuffolio.app/). Built while shipping
+Terry Nyberg, [Dark Roast Coding LLC](https://darkroastcoding.com/). Built while shipping
 [Stuffolio](https://stuffolio.app), where a 30-day archive purge was the first time bomb it found.
 If it catches one for you, [a coffee](https://buymeacoffee.com/stuffolio) is appreciated; an issue
 report about what worked or didn't is even more useful.
